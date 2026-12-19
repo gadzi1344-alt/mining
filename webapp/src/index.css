@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0; color: #eaf2ff; overflow: hidden; -webkit-tap-highlight-color: transparent; user-select: none;
+  background: linear-gradient(180deg, #0a1128 0%, #1b2a4e 100%) fixed;
+  padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+}
+input { user-select: text; }
+
+@layer components {
+  .card { @apply rounded-2xl border border-gold/20 bg-white/5 backdrop-blur-md p-4; }
+  .btn-gold { @apply rounded-xl bg-gradient-to-b from-[#ffe45c] to-[#e6b800] text-night font-bold px-4 py-3 shadow-[0_4px_18px_rgba(255,215,0,.35)] active:scale-95 transition disabled:opacity-40 disabled:shadow-none; }
+  .btn-ghost { @apply rounded-xl border border-gold/40 text-gold font-semibold px-4 py-3 active:scale-95 transition disabled:opacity-40; }
+  .input { @apply w-full rounded-xl bg-night/70 border border-gold/25 px-4 py-3 text-white outline-none focus:border-gold; }
+}
+
+@keyframes fall { from { transform: translate3d(0,-10vh,0) rotate(0deg); } to { transform: translate3d(var(--drift),110vh,0) rotate(360deg); } }
+.flake { position: fixed; top: 0; pointer-events: none; color: #fff; will-change: transform; animation: fall linear infinite; z-index: 0; }
+
+@keyframes ring { 0% { transform: scale(.9); opacity: .55; } 100% { transform: scale(1.45); opacity: 0; } }
+.ring { animation: ring 2.4s ease-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.bob { animation: bob 3s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
+.twinkle { animation: twinkle 1.6s ease-in-out infinite; }
+@keyframes swing { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+.swing { transform-origin: 50% 0; animation: swing 3s ease-in-out infinite; }

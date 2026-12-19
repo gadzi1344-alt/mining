@@ -1,0 +1,18 @@
+# Этап 1: сборка фронтенда
+FROM node:20-alpine AS webapp-build
+WORKDIR /webapp
+COPY webapp/package*.json ./
+RUN npm ci || npm install
+COPY webapp/ ./
+RUN npm run build
+
+# Этап 2: Python backend (бот + API + статика)
+FROM python:3.11-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /app
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY bot/ ./bot/
+COPY --from=webapp-build /webapp/dist ./static
+EXPOSE 8000
+CMD ["python", "-m", "bot.main"]

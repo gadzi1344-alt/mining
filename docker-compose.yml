@@ -1,0 +1,34 @@
+# backend (бот + API + статика) + PostgreSQL + cloudflared-туннель
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mining}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mining}
+      POSTGRES_DB: ${POSTGRES_DB:-mining}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mining}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: { context: ., dockerfile: docker/Dockerfile.backend }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-mining}:${POSTGRES_PASSWORD:-mining}@db:5432/${POSTGRES_DB:-mining}
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8000:8000"]
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://backend:8000
+    depends_on: [backend]
+
+volumes:
+  pgdata:
